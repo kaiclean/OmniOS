@@ -267,3 +267,32 @@ history were invisible to typechecking and obvious in a screenshot.
 - Money is integer minor units. Format through `lib/format.ts`, never by hand.
 - Push back on a request that would break an invariant above; propose the version
   that does not.
+
+## Current focus (update every session)
+
+Keep this section short and factual. This repository is public: no customer
+names, prices, credentials or private notes here.
+
+- **Working on:** the Offerten (quote) workflow, draft PR #35: company-scoped,
+  fixture-backed pricing, owner review and approval, synthetic data only.
+- **Done recently:**
+  - 2026-11-20: PR #35 opened (connectors and ingestion, company-local memory,
+    customer vs internal documents, revision-bound approvals, export/deletion).
+  - 2026-11-17/18: PR #33 opened. Title says security headers, but the branch
+    also carries the `assistant.ts`, `compose.ts` and `aggregate.ts` module
+    splits (59 files changed).
+  - 2026-11-17: PRs #31 and #32 merged (README, ARCHITECTURE, SECURITY, vault
+    threat-model wording).
+- **Next steps:**
+  1. Get `npm run verify` green on PR #33, then review it as two parts: the
+     headers and the refactor.
+  2. PR #35: the `verify` workflow has not run on the branch (only the Supabase
+     preview check, skipped). Run it, then review against the six invariants,
+     especially "Nothing applies itself" and scope isolation.
+  3. The Offerten tenancy decision is recorded on the PR #35 branch (2026-11-20:
+     company-scope-only, not multi-tenant auth). Check that the PR description,
+     which still says "pending", matches before merge.
+- **Blockers / open questions:** whether PR #33 should be split before merge.
+- **Don't touch:** the six invariants above, `ApprovalPolicy` (tighten only),
+  grant matching in `parseMcpToolId`, the vault key and `.omnios-data/`,
+  `OMNIOS_ACCESS_KEY`, production tunnel config in `ops/`.
