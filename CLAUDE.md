@@ -111,6 +111,7 @@ lib/
   learning/          observation, reinforcement, evolution log, routing hints
   business/          the launch playbook
   brain/ personal/   brain-graph model; energy derivation
+  modules/           command-center registry, service adapters, fan-out (docs/MASTER_COMMAND_CENTER.md)
   ui/ format.ts      page context labels, space tint; all number/money formatting
 ops/                 Mac runbook: setup, tunnel, heartbeat, backup, restore, launchd
 styles/              tokens, base, shell, components
@@ -130,6 +131,7 @@ tests/               logic-layer tests (vitest, node environment)
 | The gate that records | `lib/actions/tools.ts`, `lib/approvals/decide.ts` |
 | Local reasoning with no API key | `lib/ai/compose.ts` |
 | Model providers and selection | `lib/ai/providers.ts` |
+| Sibling systems as modules (registry, adapters, health ladder) | `lib/modules/registry.ts`, `lib/modules/adapter.ts` |
 
 ## How the assistant works
 

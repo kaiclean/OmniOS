@@ -106,7 +106,7 @@ export function CommandPalette({
         <input
           ref={inputRef}
           className="palette-input"
-          placeholder="Jump to a space, capability or view…"
+          placeholder="Jump to any space, module or feature…"
           value={query}
           aria-label="Search"
           onChange={(event) => setQuery(event.target.value)}

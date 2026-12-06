@@ -1279,3 +1279,29 @@
   width: 100%;
   max-width: 22rem;
 }
+
+/* ---------------------------------------------------- command center ----- */
+/* Module cards carry three or four numbers each; a full .metric-grid per card
+   would make the overview a wall of tiles, so cards get a compact two-column
+   list with the same tabular figures. */
+.module-mini {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2) var(--s-4);
+  margin: var(--s-2) 0 0;
+}
+.module-mini dt {
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+.module-mini dd {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+/* Palette anchors land feature rows under the sticky shell header. */
+.anchor-target {
+  scroll-margin-top: var(--s-12);
+}
