@@ -87,6 +87,18 @@ describe('module registry', () => {
     expect(isModuleId('nope')).toBe(false);
   });
 
+  it('documents every module env var in the master doc and .env.example', () => {
+    const doc = readFileSync('docs/MASTER_COMMAND_CENTER.md', 'utf8');
+    const example = readFileSync('.env.example', 'utf8');
+    for (const m of MODULES) {
+      for (const name of [m.baseUrlEnv, m.tokenEnv]) {
+        if (!name) continue;
+        expect(doc, name).toContain(name);
+        expect(example, name).toMatch(new RegExp(`^${name}=$`, 'm'));
+      }
+    }
+  });
+
   it('stays client-safe: the palette imports the registry', () => {
     for (const file of ['lib/modules/registry.ts', 'lib/modules/types.ts']) {
       const source = readFileSync(file, 'utf8');
