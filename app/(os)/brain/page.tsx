@@ -96,7 +96,14 @@ export default async function BrainPage() {
         eyebrow="OS"
         title="Brain"
         lede="Everything OmniOS has remembered, in the three regions it keeps them in. A company's memory is readable only inside that company; your life's memory is readable only inside your life; and one thin shared layer holds the lessons that survived being stripped of who they were about."
-        actions={<Badge tone="outline">{pluralise(scoped.length + sharedRecords.length, 'record')}</Badge>}
+        actions={
+          <>
+            <Badge tone="outline">{pluralise(scoped.length + sharedRecords.length, 'record')}</Badge>
+            <Link className="btn btn--secondary btn--sm" href="/command-center/brain">
+              Unified brain
+            </Link>
+          </>
+        }
       />
 
       <div className="grid" style={{ marginBottom: 'var(--s-8)' }}>

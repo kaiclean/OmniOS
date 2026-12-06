@@ -10,6 +10,7 @@ import { ShellFrame } from '@/components/shell/ShellFrame';
 import type { Command } from '@/components/shell/CommandPalette';
 import { Rail } from '@/components/shell/Rail';
 import { Strip } from '@/components/shell/Strip';
+import { moduleCommands } from '@/lib/modules/commands';
 
 /**
  * The workspace lives on the local filesystem and every mutation is a Server
@@ -103,6 +104,7 @@ function buildCommands(
     { id: 'settings', label: 'Settings', group: 'OS', href: '/settings', icon: 'settings', keywords: 'theme data reset' },
     { id: 'security', label: 'Security Center', group: 'OS', href: '/security', icon: 'shield', keywords: 'gate approvals grants vault trust audit deciders' },
     { id: 'help', label: 'How OmniOS works', group: 'OS', href: '/help', icon: 'book', keywords: 'help glossary guide explain mental model' },
+    ...moduleCommands(),
   ];
 
   for (const capability of CAPABILITIES) {

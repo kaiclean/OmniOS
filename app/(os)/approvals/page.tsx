@@ -16,6 +16,9 @@ import {
   SectionHead,
 } from '@/components/ui/primitives';
 import { ApprovalRow } from '@/components/approvals/ApprovalRow';
+import { ApprovalList, HealthBadge } from '@/components/command-center/ModuleParts';
+import { loadModuleApprovals } from '@/lib/modules/server';
+import { moduleById } from '@/lib/modules/registry';
 
 export const metadata: Metadata = { title: 'Approvals' };
 
@@ -31,10 +34,11 @@ export const metadata: Metadata = { title: 'Approvals' };
  * this is the founder's own inbox, assembled for their own question.
  */
 export default async function ApprovalsPage() {
-  const [pending, decided, grants] = await Promise.all([
+  const [pending, decided, grants, modules] = await Promise.all([
     pendingApprovals(),
     recentDecisions(),
     listGrants(),
+    loadModuleApprovals(),
   ]);
   const activeGrants = grants.filter((entry) => entry.active).length;
 
@@ -77,6 +81,11 @@ export default async function ApprovalsPage() {
               hint={oldest ? oldest.spaceLabel : 'Nothing queued'}
             />
             <Metric
+              label="In connected systems"
+              value={formatNumber(modules.approvals.length)}
+              hint="Listing queue, risk tiers, plan quorum, idea verdicts"
+            />
+            <Metric
               label="Approved and run"
               value={decided.length === 0 ? EMPTY : formatNumber(executed)}
               hint="Recently"
@@ -116,6 +125,39 @@ export default async function ApprovalsPage() {
             </div>
           )}
         </Panel>
+      </div>
+
+      <SectionHead
+        title="In connected systems"
+        action={
+          <Link className="btn btn--ghost btn--sm" href="/command-center">
+            Command Center
+          </Link>
+        }
+      />
+      <div className="grid" style={{ marginBottom: 'var(--s-8)' }}>
+        <Panel
+          span={12}
+          flush
+          footer="One inbox across every gate. Each item opens the system that owns its decision, so the decision is recorded there — under that system's rules — and never on its behalf."
+        >
+          {modules.approvals.length === 0 ? (
+            <Empty title="Nothing waiting in connected systems">
+              Etsy listing drafts, risky OmniDash tasks, HermesClaw plan quorums and vault idea verdicts appear here when
+              their services report them.
+            </Empty>
+          ) : (
+            <ApprovalList approvals={modules.approvals} />
+          )}
+        </Panel>
+        <div className="span-12 row wrap" style={{ gap: 'var(--s-3)' }}>
+          {modules.snapshots.map((snap) => (
+            <span key={snap.moduleId} className="row" style={{ gap: 'var(--s-2)' }}>
+              <span className="hint">{moduleById(snap.moduleId)?.name}</span>
+              <HealthBadge state={snap.health.state} />
+            </span>
+          ))}
+        </div>
       </div>
 
       {pending.some((entry) => !entry.toolLabel) ? (

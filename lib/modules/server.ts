@@ -13,9 +13,9 @@ import { pendingApprovals } from '@/lib/actions/tools';
 import { CAPABILITIES } from '@/lib/capabilities/registry';
 import { loadSpaces, overviewSnapshot } from '@/lib/data/aggregate';
 import type { AdapterData } from './adapter';
-import { loadAllModules, loadModule } from './fanout';
+import { collectApprovals, loadAllModules, loadModule } from './fanout';
 import type { AdapterContext } from './http';
-import { moduleById } from './registry';
+import { MODULES, moduleById } from './registry';
 import type { BrainItem, ModuleSnapshot, UnifiedApproval } from './types';
 
 const DEFAULT_TIMEOUT_MS = 1500;
@@ -89,4 +89,13 @@ export async function loadOneModule(id: string): Promise<ModuleSnapshot | null> 
   if (!def) return null;
   const ctx = serverContext();
   return loadModule(def, ctx, def.kind === 'native' ? await nativeSlice(ctx.now) : null);
+}
+
+/**
+ * Approvals held by the sibling services only — /approvals already renders the
+ * native tool gate with its own decide buttons, so it must not appear twice.
+ */
+export async function loadModuleApprovals(): Promise<{ approvals: UnifiedApproval[]; snapshots: ModuleSnapshot[] }> {
+  const snapshots = await loadAllModules(serverContext(), null, MODULES.filter((m) => m.kind === 'adapter'));
+  return { approvals: collectApprovals(snapshots), snapshots };
 }
