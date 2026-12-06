@@ -21,7 +21,7 @@ export function moduleCommands(): Command[] {
       group: 'Module',
       href: `/command-center/${def.id}`,
       icon: def.icon,
-      keywords: `${def.repo} ${def.tagline}`,
+      keywords: def.repo,
     });
     // Native features already have their own palette entries in the shell layout.
     if (def.kind === 'native') continue;
@@ -32,7 +32,9 @@ export function moduleCommands(): Command[] {
         group: feature.status === 'planned' ? 'Planned' : def.name,
         href: featureHref(def, feature),
         icon: def.icon,
-        keywords: [def.repo, feature.area, feature.summary, feature.keywords ?? '', feature.status].join(' '),
+        // Summaries stay out: the palette's subsequence matcher would let any long
+        // sentence match almost any query.
+        keywords: [def.repo, feature.area, feature.keywords ?? '', feature.status].join(' '),
       });
     }
   }

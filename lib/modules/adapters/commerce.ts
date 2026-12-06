@@ -8,6 +8,7 @@
  * recording its decisions where it always has.
  */
 
+import { formatMinorAmount } from '@/lib/format';
 import { type AdapterData, type ModuleAdapter, ago } from '../adapter';
 import { arr, chfToMinor, num, obj, str } from '../http';
 import { deepLink, moduleById } from '../registry';
@@ -64,7 +65,7 @@ function shape(input: {
         label: 'AI spend today',
         value: input.spentToday,
         format: 'chf',
-        ...(input.dailyCap === null ? {} : { hint: `Cap CHF ${(input.dailyCap / 100).toFixed(2)}` }),
+        ...(input.dailyCap === null ? {} : { hint: `Cap ${formatMinorAmount(input.dailyCap, 'CHF', { exact: true })}` }),
       },
       { id: 'publish-mode', label: 'Publish mode', value: input.publishMode, format: 'text', hint: 'Dry-run unless armed twice' },
     ],
@@ -95,13 +96,15 @@ function shape(input: {
 export const commerceAdapter: ModuleAdapter = {
   def,
   healthPath: '/api/health/deep',
+  reportStatuses: [503],
   readHealth(body) {
     const overall = str(obj(body).overall);
     if (overall === 'ok') return { state: 'live', detail: 'Every deep-health probe passed.' };
     return { state: 'degraded', detail: `Deep health reports “${overall ?? 'unknown'}”.` };
   },
   async load(get, baseUrl) {
-    const [status, health] = await Promise.all([get<unknown>('/api/brain/status'), get<unknown>('/api/health/deep')]);
+    const [status, deep] = await Promise.all([get<unknown>('/api/brain/status'), get<unknown>('/api/health/deep')]);
+    const health = deep.ok ? deep : deep.status === 503 && deep.body !== undefined ? { ok: true as const, data: deep.body } : deep;
     const s = status.ok ? obj(status.data) : {};
     const counts = obj(s.counts);
     const budget = obj(s.budget);

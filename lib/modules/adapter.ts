@@ -40,6 +40,12 @@ export interface ModuleAdapter {
   readonly def: ModuleDefinition;
   /** A cheap, ideally unauthenticated endpoint. */
   readonly healthPath: string;
+  /**
+   * Non-2xx statuses whose body is still a health report. Etsy Autopilot
+   * answers 503 with every probe listed when one fails — that is a reading,
+   * not an outage.
+   */
+  readonly reportStatuses?: readonly number[];
   readHealth(body: unknown): HealthReading;
   /** Live data. `get` is pre-bound to the base URL and token. */
   load(get: <T>(path: string) => Promise<JsonResult<T>>, baseUrl: string): Promise<AdapterData>;
@@ -79,7 +85,11 @@ export async function runAdapter(adapter: ModuleAdapter, ctx: AdapterContext): P
     });
   }
 
-  const probe = await getJson<unknown>(ctx, def, baseUrl, adapter.healthPath);
+  const raw = await getJson<unknown>(ctx, def, baseUrl, adapter.healthPath);
+  const probe =
+    !raw.ok && raw.status !== null && raw.body !== undefined && adapter.reportStatuses?.includes(raw.status)
+      ? { ok: true as const, status: raw.status, data: raw.body, latencyMs: raw.latencyMs }
+      : raw;
   if (!probe.ok) {
     // A non-2xx answer still proves something is listening; a 401 in particular
     // means "up, but our token is wrong" — worth saying differently from "down".

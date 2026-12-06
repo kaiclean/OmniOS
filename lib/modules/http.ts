@@ -27,7 +27,14 @@ export interface AdapterContext {
 
 export type JsonResult<T> =
   | { readonly ok: true; readonly status: number; readonly data: T; readonly latencyMs: number }
-  | { readonly ok: false; readonly status: number | null; readonly error: string; readonly latencyMs: number };
+  | {
+      readonly ok: false;
+      readonly status: number | null;
+      readonly error: string;
+      readonly latencyMs: number;
+      /** The JSON body of a non-2xx answer, when there was one. */
+      readonly body?: unknown;
+    };
 
 /**
  * The configured base URL, or null. Only http(s) survives, so a typo in an env
@@ -76,7 +83,14 @@ export async function getJson<T>(
     });
     const latencyMs = Math.round(clock() - started);
     if (!response.ok) {
-      return { ok: false, status: response.status, error: `HTTP ${response.status}`, latencyMs };
+      const body: unknown = await response.json().catch(() => undefined);
+      return {
+        ok: false,
+        status: response.status,
+        error: `HTTP ${response.status}`,
+        latencyMs,
+        ...(body === undefined ? {} : { body }),
+      };
     }
     const data = (await response.json()) as T;
     return { ok: true, status: response.status, data, latencyMs };

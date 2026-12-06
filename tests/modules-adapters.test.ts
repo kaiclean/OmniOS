@@ -192,6 +192,43 @@ describe('adapter health ladder', () => {
     expect(metric(snap, 'running')).toBeNull();
   });
 
+  it('reads a 503 deep-health report as degraded, not offline, and still loads live data', async () => {
+    const snap = await runAdapter(
+      commerceAdapter,
+      ctx({
+        env: { OMNIOS_COMMERCE_URL: C, OMNIOS_COMMERCE_TOKEN: TOKEN },
+        routes: {
+          ...LIVE_ROUTES,
+          [`${C}/api/health/deep`]: {
+            status: 503,
+            body: { overall: 'fail', probes: [{ id: 'etsy', name: 'Etsy API', status: 'fail', detail: 'no key' }] },
+          },
+        },
+      }),
+    );
+    expect(snap.health.state).toBe('degraded');
+    expect(snap.health.detail).toContain('fail');
+    expect(snap.source).toBe('live');
+    expect(metric(snap, 'listings')).toBe(10);
+    expect(snap.sections.find((s) => s.id === 'status')?.rows[0]?.tone).toBe('deny');
+  });
+
+  it('raises no verdict approval from a read-only vault', async () => {
+    const snap = await runAdapter(
+      vaultAdapter,
+      ctx({
+        env: { OMNIOS_VAULT_URL: V, OMNIOS_VAULT_TOKEN: TOKEN },
+        routes: {
+          [`${V}/api/health`]: { body: { ok: true, notes: 5, reels: 2, ideas: 3, db: 'disabled' } },
+          [`${V}/api/decisions`]: { body: { decisions: [], readOnly: true } },
+        },
+      }),
+    );
+    expect(snap.health.detail).toContain('read-only');
+    expect(metric(snap, 'undecided')).toBe(3);
+    expect(snap.approvals).toEqual([]);
+  });
+
   it('produces identical demo snapshots for the same clock', async () => {
     const a = await runAdapter(reelsAdapter, ctx());
     const b = await runAdapter(reelsAdapter, ctx());

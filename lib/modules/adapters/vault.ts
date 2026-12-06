@@ -31,8 +31,10 @@ function shape(input: {
   const undecided = input.ideas !== null && decided !== null ? Math.max(0, input.ideas - decided) : null;
   const ideasLink = deepLink(baseUrl, '/ideas');
 
+  // A vault without its database cannot record a verdict, so it raises nothing
+  // to decide — the count still shows, the inbox stays honest.
   const approvals: UnifiedApproval[] =
-    undecided !== null && undecided > 0
+    undecided !== null && undecided > 0 && input.db !== 'disabled'
       ? [
           {
             id: 'vault:ideas',
