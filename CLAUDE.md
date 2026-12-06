@@ -243,8 +243,11 @@ npm run verify           # typecheck -> lint -> tests -> production build
 npm run test -- tests/grants.test.ts    # one file while iterating
 ```
 
-CI (`.github/workflows/verify.yml`) runs `npm run verify` on every push and PR;
-the order is deliberate so a failure reports the cheapest cause first.
+CI (`.github/workflows/verify.yml`) runs the stages of `npm run verify` as
+separate steps on every push and PR; the order is deliberate so a failure
+reports the cheapest cause first. `secret-scan.yml` runs gitleaks over the full
+history (fake fixtures are allowlisted by exact value in `.gitleaks.toml`, never
+by path), and `codeql.yml` runs CodeQL on `main` and PRs into it.
 
 Tests are vitest in a `node` environment over `tests/**/*.test.ts`. Two
 conventions matter: `server-only` is aliased to a stub (`tests/stubs/server-only.ts`)
