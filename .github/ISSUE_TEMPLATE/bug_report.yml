@@ -1,0 +1,56 @@
+name: Bug report
+description: Something OmniOS does differently from what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go through private reporting instead — see SECURITY.md.
+        Please do not paste API keys, tokens or workspace data from `.omnios-data/`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npm run dev
+        2. Open /companies/...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Model provider
+      options:
+        - None (local reasoning)
+        - Anthropic
+        - OpenAI-compatible
+        - Ollama
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Store
+      options:
+        - JSON (default)
+        - SQLite (OMNIOS_STORE=sqlite)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: Output of `git rev-parse --short HEAD`, and `node -v`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text

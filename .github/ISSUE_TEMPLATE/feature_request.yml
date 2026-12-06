@@ -1,0 +1,25 @@
+name: Feature request
+description: A capability, tool or change in behaviour
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The decision or job this would help with
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: |
+        What you would like OmniOS to do. If it acts outside the workspace
+        (sends, pays, publishes, deletes), say how it should pass the approval gate.
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: Invariants
+      options:
+        - label: I have read the six invariants in CLAUDE.md and this does not require breaking one.
+          required: true
