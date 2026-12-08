@@ -1263,6 +1263,56 @@
   font-size: var(--fs-small);
 }
 
+/* The canvas takes keyboard focus so OrbitControls' arrow keys and Escape work;
+   the ring sits inside the rounded frame because overflow would clip it. */
+.brain-graph-canvas:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* One sentence that keeps the drawn brain honest: the shape is decoration, the
+   neurons are records. Quiet, and out of the way of the tooltip. */
+.brain-graph-legend {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  max-width: 17rem;
+  margin: 0;
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  text-align: right;
+  /* The stage is always dark, whatever the theme, so this cannot be a text token. */
+  color: rgba(226, 226, 234, 0.6);
+  pointer-events: none;
+}
+.brain-graph-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  text-align: center;
+}
+/* Phones: a shorter stage so the page still scrolls past it, and the legend
+   gives way to the tooltip rather than colliding with it. */
+@media (max-width: 640px) {
+  .brain-graph {
+    height: 460px;
+  }
+  .brain-graph-hud {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .brain-graph-tip {
+    max-width: calc(100% - 2 * var(--s-4));
+  }
+  .brain-graph:has(.brain-graph-tip) .brain-graph-legend {
+    visibility: hidden;
+  }
+}
+
 /* ------------------------------------------------------------- login ----- */
 /* The unlock screen renders outside the shell, so it needs its own centring —
    nothing else in the app lays out a lone card on a bare canvas. */
