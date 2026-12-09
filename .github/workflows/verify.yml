@@ -5,6 +5,9 @@ on:
     branches: ['**']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,6 +18,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # typecheck -> lint -> tests -> production build, in that order, so a
-      # failure reports the cheapest cause first.
-      - run: npm run verify
+      # The same order as `npm run verify`, split into steps so the run page
+      # names the failing stage and a failure reports the cheapest cause first.
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm run test
+      - name: Build
+        run: npm run build

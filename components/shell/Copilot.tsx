@@ -170,17 +170,29 @@ export function Copilot({
     <aside className="copilot" aria-label="Executive Assistant">
       <header className="copilot-head">
         <Icon name="assistant" />
-        <div className="grow">
-          <div className="row" style={{ gap: 'var(--s-2)' }}>
+        <div className="grow" style={{ overflow: 'hidden' }}>
+          <div className="row" style={{ gap: 'var(--s-2)', flexWrap: 'nowrap' }}>
             <strong style={{ fontSize: 'var(--fs-small)', fontWeight: 'var(--weight-medium)' }}>
               {assistantName}
             </strong>
-            <span className="badge badge--outline">{scopeLabel}</span>
+            <span
+              className="badge badge--outline"
+              style={{
+                display: 'inline-block',
+                lineHeight: '1.375rem',
+                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+              title={scopeLabel}
+            >
+              {scopeLabel}
+            </span>
           </div>
         </div>
         <select
           className="select"
-          style={{ maxWidth: '11rem', fontSize: 'var(--fs-small)' }}
+          style={{ width: 'auto', maxWidth: '11rem', fontSize: 'var(--fs-small)' }}
           aria-label="Conversation"
           value={channel}
           disabled={pending}

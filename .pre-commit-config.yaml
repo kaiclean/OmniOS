@@ -1,0 +1,8 @@
+# Optional local hook: `pipx install pre-commit && pre-commit install`.
+# CI runs the same scan on every push (.github/workflows/secret-scan.yml), so
+# this only moves the failure earlier — before the secret is in a commit at all.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks

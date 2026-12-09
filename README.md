@@ -1,8 +1,37 @@
 # OmniOS
 
-An operating system for a founder: every company, every capability, and private
-life in one place — with a single AI Executive Assistant that can see across all
-of it.
+[![verify](https://github.com/kaiclean/OmniOS/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/kaiclean/OmniOS/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+![Node 22](https://img.shields.io/badge/node-22-339933.svg)
+
+**A local-first, single-user "operating system" for a founder, built with
+Next.js and TypeScript.** Companies, reusable capabilities and private life live
+in one workspace, with one AI Executive Assistant that answers from your actual
+records. Its tool calls that delete something or reach outside the app stop
+until a human approval is recorded.
+
+- **Runs locally with no API key.** The assistant's analysis is computed from
+  workspace records; a model provider (Anthropic, OpenAI-compatible, Ollama) is
+  optional and only rephrases that analysis.
+- **Starts with a sample workspace.** Two demo companies and a demo personal
+  life are generated on first launch and labelled as generated. Nothing in the
+  screenshots below is real business data.
+- **No live demo.** There is no hosted instance; run it locally (below). The
+  app stores data on the local disk and is built for one trusted machine.
+
+![OmniOS home: overview strip, ranked work across spaces, and the docked assistant](./docs/screenshots/01-home.png)
+
+| | |
+| --- | --- |
+| ![Company headquarters generated from the capability registry](./docs/screenshots/02-company-hq.png) | ![Assistant answering from local records with no model configured](./docs/screenshots/04-assistant-answer.png) |
+| Company HQ, generated from the capability registry (sample company) | Assistant answer with no model configured: evidence and specialist shown |
+| ![Safe Upgrade Pipeline stopped at awaiting approval](./docs/screenshots/05-upgrade-awaiting-approval.png) | ![Brain: the workspace as a 3D graph of records](./docs/screenshots/06-brain.png) |
+| Safe Upgrade Pipeline: stops at "awaiting approval" (sample candidates) | Brain: every workspace record as a node in a 3D graph |
+
+Screenshots: production build on a local machine, fresh sample workspace, no
+model key set (`docs/screenshots/`, more in [`03-personal-hq.png`](./docs/screenshots/03-personal-hq.png)).
+
+## Why
 
 Not an assistant, not a dashboard, not a productivity app. A founder running
 several companies does not fail for lack of a task list; they fail because the
@@ -40,9 +69,28 @@ That is a real answer, and it is labelled as locally generated. Setting
 never handed a blank prompt, which is the arrangement least likely to invent a
 number.
 
-```bash
-npm run verify     # typecheck + lint + tests + production build
-```
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server on http://localhost:3000 |
+| `npm run build` | Production build (`next build`) |
+| `npm run start:local` | Serve the production build on `127.0.0.1:3000` only |
+| `npm run typecheck` | `tsc --noEmit` (strict, `noUncheckedIndexedAccess`) |
+| `npm run lint` | ESLint (`eslint.config.mjs`) |
+| `npm run test` | Vitest suite in `tests/` (logic layer, node environment) |
+| `npm run verify` | typecheck → lint → test → build, the same stages CI runs |
+
+### Things to try
+
+| Where | Try |
+| --- | --- |
+| Assistant (right-hand pane or `/assistant`) | "What should I focus on this week?", "How is cash flow across everything?" — the answer lists the records it used |
+| Composer slash commands | `/` shows the available commands; each one maps to a registered tool |
+| `/companies/new` | Create a company; its headquarters is generated deterministically from the name |
+| `/intelligence/upgrades` | A sample upgrade that stopped at "awaiting approval" and waits for your decision |
+| `/approvals` | Where gated tool calls wait; approving records who decided before the call runs |
+| `/settings` | Reset to an empty workspace; `/settings/data` edits records directly |
 
 Your workspace lives in `.omnios-data/` as plain JSON, one file per scope. It is
 git-ignored. Point `OMNIOS_DATA_DIR` at a synced folder to carry it between
@@ -56,7 +104,35 @@ for every seam an integration can plug into.
 
 ## Status and limits
 
-Stated plainly, so nothing here is read as more than it is:
+Stated plainly, so nothing here is read as more than it is.
+
+**Stage:** v0.1.0, an early personal project with one user (the author). It is
+not deployed anywhere and has no hosted demo.
+
+**What works end to end, locally**
+
+- Creating companies, editing records, the capability pages, search and the
+  command palette, all persisted to local JSON or SQLite.
+- The assistant's no-key path: routing to specialists, ranking work against an
+  energy budget, finding stale pipeline — computed from records, with the
+  evidence listed under each answer.
+- Model providers when you supply a key (Anthropic, OpenAI-compatible, Ollama).
+- The approval gate for tool calls, standing grants for MCP tools, and MCP
+  connections to servers you configure.
+- The encrypted secret vault, the optional access key, and Telegram approvals
+  once a bot token and webhook secret are configured.
+
+**What is sample data or simulated (and labelled as such in the UI)**
+
+- The sample workspace: both demo companies, the demo personal life, and the
+  money figures in the overview strip ("incl. simulated").
+- The Intelligence feed and the candidates in the Safe Upgrade Pipeline,
+  including their sandbox measurements (`lib/generation/intelligence.ts`).
+- Automation runs: they record what *would* have happened; no model or external
+  system is called (`lib/actions/automations.ts`).
+- Creative Studio assets: prompts are composed and stored; no image model runs.
+
+**Known limits**
 
 - **Single founder, single process.** The workspace is local files (or one SQLite
   file); the login rate limiter is in-process state (`lib/auth/rate-limit.ts`).
@@ -69,13 +145,18 @@ Stated plainly, so nothing here is read as more than it is:
   but not a synced or backed-up copy of the whole data directory, and not someone
   holding your unlocked machine. Set `OMNIOS_SECRET_KEY` before pointing
   `OMNIOS_DATA_DIR` at a synced folder (`lib/secrets/vault.ts`).
-- **Finance, creative and intelligence-feed providers are seams, not
-  integrations.** They are inert until configured (`.env.example`).
+- **Finance, creative and intelligence-feed providers are not implemented.**
+  `OMNIOS_FINANCE_PROVIDER`, `OMNIOS_CREATIVE_PROVIDER` and
+  `OMNIOS_INTEL_FEED_URL` are reserved names in `.env.example`; no code reads
+  them yet, so setting them changes nothing.
+- **No browser or end-to-end tests.** The vitest suite covers the logic layer
+  (`tests/`); UI is checked by running the app.
+- **Vercel Analytics and Speed Insights** components are included in
+  `app/layout.tsx`; they only report when the app is hosted on Vercel.
 - **No tool acts outward without a recorded human decision.** The MCP server in
   `lib/mcp/serve.ts` is read-only by design. Configuring a model provider is
   itself the decision to send prompts and record-derived context to that
   provider (`lib/ai/providers.ts`).
-- **No `LICENSE` file yet**, so no reuse rights are granted.
 - Why this repo exists next to OmniClaw, OmniDash and HermesClaw:
   [`docs/DECISIONS.md`](./docs/DECISIONS.md).
 - Module map and approval gates: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). Reporting a vulnerability: [`SECURITY.md`](./SECURITY.md).
@@ -192,3 +273,20 @@ tests/             logic-layer tests (vitest, node)
 Generation is seeded, never `Math.random()`: the same company always produces the
 same headquarters across reloads and machines, which is what makes it testable
 and what stops a refresh silently reshuffling your world.
+
+---
+
+## Project
+
+- [`CHANGELOG.md`](./CHANGELOG.md) — what changed, by version.
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — setup, checks, and the invariants a
+  change must keep.
+- [`SECURITY.md`](./SECURITY.md) — threat model and private vulnerability
+  reporting.
+- CI: `verify` (typecheck, lint, test, build), `secret-scan` (gitleaks over the
+  full history) and `codeql` workflows in `.github/workflows/`; Dependabot
+  keeps npm packages and GitHub Actions current.
+- Built largely by directing AI coding agents (Claude, GitHub Copilot, Cursor); their
+  commits and pull requests are visible in the history.
+
+Released under the [MIT License](./LICENSE).

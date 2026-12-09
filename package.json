@@ -2,7 +2,8 @@
   "name": "omnios",
   "version": "0.1.0",
   "private": true,
-  "description": "OmniOS — a lifelong AI Operating System for companies, capabilities and personal life.",
+  "description": "Local-first founder operating system with a grounded AI executive assistant and human approval gates (Next.js, TypeScript).",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

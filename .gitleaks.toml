@@ -1,0 +1,17 @@
+# Secret scanning config for gitleaks (CI: .github/workflows/secret-scan.yml,
+# locally: .pre-commit-config.yaml).
+#
+# The allowlist names exact fake values, not files: tests/vault.test.ts feeds
+# credential-shaped strings to the redactor and the chat-paste guard on purpose,
+# and a real key landing in that same file must still fail the scan.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credential fixtures used to test redaction"
+regexes = [
+  '''sk_live_abcdef123456''',
+  '''sk_live_abcdefghij0123456789''',
+  '''ghp_abcdefghijklmnopqrstuvwxyz0123456789''',
+]
