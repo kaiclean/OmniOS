@@ -81,7 +81,6 @@ one file that aggregates across scopes is off limits to everything under
   exist, the integrations do not.
 - **Choosing a model provider sends data to it.** Prompts and the records used
   as context go to that provider. The built-in MCP server is read-only.
-- **No licence file yet**, so no reuse rights are granted.
 
 ## How it is built
 
@@ -113,3 +112,7 @@ are what I rely on, not the agent's word.
 - [`AI_OPERATING_SYSTEM_PRD.md`](./AI_OPERATING_SYSTEM_PRD.md): the product
   definition
 - [`SECURITY.md`](./SECURITY.md): how to report a vulnerability
+
+## Licence
+
+Apache-2.0, see [`LICENSE`](./LICENSE). Copyright 2026 Kai Lienhard.
