@@ -2,6 +2,7 @@
   "name": "omnios",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "OmniOS — a lifelong AI Operating System for companies, capabilities and personal life.",
   "scripts": {
     "dev": "next dev",
